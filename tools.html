@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Tools</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: #10324a; color: #152028; font: 17px/1.5 "Segoe UI", Arial, sans-serif; }
+  h1 { color: #ffd23f; text-align: center; }
+  main { max-width: 800px; margin: auto; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  section { background: #fff; padding: 16px; border-top: 8px solid #ffd23f; }
+  h2 { margin: 0 0 10px; font-size: 20px; }
+  input, select, textarea, button { font: inherit; padding: 8px; width: 100%; margin-bottom: 8px; }
+  button { background: #10324a; color: #fff; border: 0; cursor: pointer; }
+  output { display: block; font-size: 24px; font-weight: bold; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>My Tools</h1>
+<main>
+  <section>
+    <h2>Calculator</h2>
+    <input id="a" type="number" aria-label="First number" placeholder="First number">
+    <select id="op" aria-label="Operation"><option>+</option><option>-</option><option>×</option><option>÷</option></select>
+    <input id="b" type="number" aria-label="Second number" placeholder="Second number">
+    <button onclick="calc()">Calculate</button>
+    <output id="answer"></output>
+  </section>
+  <section>
+    <h2>Stopwatch</h2>
+    <output id="time">0.0 s</output>
+    <button onclick="startStop()">Start or stop</button>
+    <button onclick="reset()">Reset</button>
+  </section>
+  <section>
+    <h2>Dice</h2>
+    <button onclick="dice.value = 1 + Math.floor(Math.random() * 6)">Roll</button>
+    <output id="dice"></output>
+  </section>
+  <section>
+    <h2>Word counter</h2>
+    <textarea rows="4" aria-label="Your text" placeholder="Type here" oninput="words.value = (this.value.trim() ? this.value.trim().split(/\s+/).length : 0) + ' words'"></textarea>
+    <output id="words">0 words</output>
+  </section>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const answer = $('answer'), time = $('time'), dice = $('dice'), words = $('words');
+
+  function calc() {
+    if ($('a').value === '' || $('b').value === '') { answer.value = 'Type both numbers'; return; }
+    const a = Number($('a').value), b = Number($('b').value), op = $('op').value;
+    if (op === '÷' && b === 0) { answer.value = 'Cannot divide by 0'; return; }
+    const result = { '+': a + b, '-': a - b, '×': a * b, '÷': a / b }[op];
+    answer.value = Number(result.toFixed(8));
+  }
+
+  let timer = null, total = 0, began = 0;
+  function show(ms) { time.value = (ms / 1000).toFixed(1) + ' s'; }
+  function startStop() {
+    if (timer) { clearInterval(timer); timer = null; total += Date.now() - began; show(total); }
+    else { began = Date.now(); timer = setInterval(() => show(total + Date.now() - began), 100); }
+  }
+  function reset() { clearInterval(timer); timer = null; total = 0; show(0); }
+</script>
+</body>
+</html>
